@@ -13,7 +13,7 @@ import markdown
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "hub.html"
 
-FILES_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-(morning|evening)\.md$")
+FILES_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-(morning|evening)(-B)?\.md$")
 
 
 def slugify(text: str) -> str:
@@ -26,7 +26,7 @@ def build() -> None:
         m = FILES_RE.match(p.name)
         if not m:
             continue  # skip INDEX.md etc.
-        date, slot = m.groups()
+        date, slot, b = m.groups()
         raw = p.read_text(encoding="utf-8")
         # first heading line as title
         title = next((l.lstrip("# ").strip() for l in raw.splitlines() if l.startswith("#")), date)
@@ -35,7 +35,7 @@ def build() -> None:
             {
                 "file": p.name,
                 "date": date,
-                "slot": slot,
+                "slot": slot + ("-B" if b else ""),
                 "title": html.escape(title),
                 "html": body_html,
             }
@@ -56,8 +56,10 @@ def build() -> None:
     toc_entries = []
     for d in day_list:
         day = days[d]
-        items = link(day["morning"]) if "morning" in day else ""
-        items += link(day["evening"]) if "evening" in day else ""
+        items = ""
+        for slot in ("morning", "evening", "evening-B"):
+            if slot in day:
+                items += link(day[slot])
         toc_entries.append(
             f'<li><div class="toc-day">{d}</div><ul class="toc-slots">{items}</ul></li>'
         )
@@ -66,7 +68,7 @@ def build() -> None:
     for d in day_list:
         day = days[d]
         inner = []
-        for slot in ("morning", "evening"):
+        for slot in ("morning", "evening", "evening-B"):
             if slot in day:
                 ed = day[slot]
                 inner.append(
@@ -115,7 +117,7 @@ ul.toc-slots{list-style:none;margin:0;padding:0}
   text-decoration:none;font-size:13px;line-height:1.35;border:1px solid transparent}
 .toc-link:hover{background:var(--panel2);border-color:var(--border)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
-.dot.morning{background:var(--morning)} .dot.evening{background:var(--evening)}
+.dot.morning{background:var(--morning)} .dot.evening,.dot.evening-B{background:var(--evening)}
 main{flex:1;min-width:0;padding-left:8px}
 .day{scroll-margin-top:80px}
 .day-head{font-size:13px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;
