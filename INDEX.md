@@ -4,6 +4,7 @@ Archive of all debrief editions. Each file: `YYYY-MM-DD-morning.md` (09:00 UTC w
 
 ## Editions (newest first)
 
+- [2026-12-31 morning — wide-angle](2026-12-31-morning.md)
 - [2026-12-30 evening — speculative/source-hunt](2026-12-30-evening.md)
 - [2026-12-30 morning — wide-angle](2026-12-30-morning.md)
 - [2026-12-30 evening B — extra source-hunt/speculative session](2026-12-30-evening-B.md)
